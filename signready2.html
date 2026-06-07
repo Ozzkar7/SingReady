@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SignReady — Professional contracts in seconds</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0f0f0f;--ink-2:#4a4a4a;--ink-3:#8a8a8a;--paper:#fafaf8;--paper-2:#f2f2ee;--border:#e0e0d8;--gold:#b8995a;--red:#c0392b;--green:#2d6a4f;--amber:#7a5c2a;--radius:2px;--t:.2s ease}
+html{font-size:16px}body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;line-height:1.6}
+header{border-bottom:1px solid var(--border);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:64px;background:var(--paper);position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:baseline;gap:8px}
+.logo-word{font-family:'DM Serif Display',serif;font-size:20px;letter-spacing:-.3px}
+.logo-badge{font-size:10px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);padding:2px 6px;border-radius:2px}
+.api-status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3)}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--border);transition:background var(--t)}.status-dot.active{background:#2d9b6f}
+.app{display:grid;grid-template-columns:500px 1fr;min-height:calc(100vh - 64px)}
+.panel-form{border-right:1px solid var(--border);padding:36px;overflow-y:auto;max-height:calc(100vh - 64px);position:sticky;top:64px}
+.panel-title{font-family:'DM Serif Display',serif;font-size:26px;letter-spacing:-.5px;line-height:1.2;margin-bottom:5px}
+.panel-subtitle{font-size:13px;color:var(--ink-3);margin-bottom:24px;font-weight:300}
+.api-section{background:var(--paper-2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.api-row{display:flex;gap:8px}
+.section-label{font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.form-section{margin-bottom:22px}
+.field{margin-bottom:13px}
+label{display:block;font-size:12px;font-weight:500;color:var(--ink-2);margin-bottom:5px;letter-spacing:.2px}
+input,textarea,select{width:100%;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:300;color:var(--ink);background:white;border:1px solid var(--border);border-radius:var(--radius);padding:9px 13px;outline:none;transition:border-color var(--t);-webkit-appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--ink)}
+textarea{resize:vertical;min-height:72px;line-height:1.5}
+select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a8a8a' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:34px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.btn-primary{width:100%;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:white;background:var(--ink);border:none;border-radius:var(--radius);padding:13px 24px;cursor:pointer;transition:opacity var(--t);display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary:hover{opacity:.85}
+.btn-secondary{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink-2);background:white;border:1px solid var(--border);border-radius:var(--radius);padding:9px 15px;cursor:pointer;transition:border-color var(--t),color var(--t);white-space:nowrap}
+.btn-secondary:hover{border-color:var(--ink);color:var(--ink)}
+.btn-icon{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink-2);background:white;border:1px solid var(--border);border-radius:var(--radius);padding:9px 15px;cursor:pointer;transition:all var(--t);display:flex;align-items:center;gap:6px}
+.btn-icon:hover{background:var(--ink);color:white;border-color:var(--ink)}
+.demo-banner{background:#f0ede6;border:1px solid #e8e0d0;border-radius:var(--radius);padding:9px 13px;font-size:12px;color:var(--ink-2);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.demo-banner strong{color:var(--gold)}
+
+/* ── Payment method multi-select ── */
+.payment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pm-chip{display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:all var(--t);font-size:12px;color:var(--ink-2);background:white;user-select:none}
+.pm-chip:hover{border-color:var(--ink-2);color:var(--ink)}
+.pm-chip.selected{background:var(--ink);color:white;border-color:var(--ink)}
+.pm-chip .pm-icon{font-size:14px;flex-shrink:0}
+.pm-chip .pm-label{font-size:11px;font-weight:400;line-height:1.2}
+
+/* ── Contract sections customizer ── */
+.sections-customizer{background:var(--paper-2);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.cs-section{border:1px solid var(--border);border-radius:var(--radius);background:white;margin-bottom:8px;overflow:hidden;transition:opacity var(--t)}
+.cs-section.disabled{opacity:.45}
+.cs-header{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}
+.cs-header:hover{background:var(--paper-2)}
+.cs-toggle{position:relative;width:32px;height:18px;flex-shrink:0}
+.cs-toggle input{opacity:0;width:0;height:0;position:absolute}
+.cs-slider{position:absolute;inset:0;background:var(--border);border-radius:9px;transition:background var(--t);cursor:pointer}
+.cs-slider:before{content:'';position:absolute;height:12px;width:12px;left:3px;top:3px;background:white;border-radius:50%;transition:transform var(--t)}
+.cs-toggle input:checked+.cs-slider{background:var(--ink)}
+.cs-toggle input:checked+.cs-slider:before{transform:translateX(14px)}
+.cs-title{font-size:13px;font-weight:500;color:var(--ink);flex:1}
+.cs-expand-icon{font-size:11px;color:var(--ink-3);transition:transform var(--t);margin-left:auto}
+.cs-expand-icon.open{transform:rotate(180deg)}
+.cs-body{display:none;padding:0 12px 12px;border-top:1px solid var(--border)}
+.cs-body.open{display:block}
+.cs-field{margin-top:10px}
+.cs-field label{font-size:11px;font-weight:500;color:var(--ink-3);margin-bottom:4px;letter-spacing:.3px}
+.cs-field input,.cs-field textarea,.cs-field select{font-size:13px;padding:8px 11px}
+.cs-field textarea{min-height:56px}
+
+/* ── Logo section ── */
+.full-only{position:relative}
+.full-only-overlay{position:absolute;inset:0;background:rgba(250,250,248,.9);border-radius:var(--radius);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;z-index:10;backdrop-filter:blur(2px);border:1.5px dashed var(--gold)}
+.full-only-overlay .lock-icon{font-size:16px}
+.full-only-overlay .lock-text{font-size:10px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;color:var(--gold)}
+.full-only-overlay .lock-sub{font-size:11px;color:var(--ink-3);text-align:center;max-width:160px;line-height:1.5}
+.logo-drop-zone{border:1.5px dashed var(--border);border-radius:var(--radius);padding:16px;text-align:center;cursor:pointer;transition:all var(--t);background:white;position:relative}
+.logo-drop-zone:hover,.logo-drop-zone.drag-over{border-color:var(--ink);background:var(--paper-2)}
+.logo-drop-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.logo-preview-box{display:none;align-items:center;gap:10px;background:white;border:1px solid var(--border);border-radius:var(--radius);padding:9px;margin-top:9px}
+.logo-preview-box.visible{display:flex}
+.logo-preview-img{max-height:36px;max-width:90px;object-fit:contain}
+.logo-preview-info{flex:1}.logo-preview-name{font-size:12px;font-weight:500}.logo-preview-size{font-size:11px;color:var(--ink-3)}
+.logo-remove{font-size:11px;color:var(--ink-3);background:none;border:none;cursor:pointer;padding:3px}.logo-remove:hover{color:var(--red)}
+.logo-controls{margin-top:9px;display:none}.logo-controls.visible{display:block}
+.logo-position-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:9px}
+.pos-btn{font-family:'DM Sans',sans-serif;font-size:10px;color:var(--ink-3);background:white;border:1px solid var(--border);border-radius:var(--radius);padding:6px 4px;cursor:pointer;transition:all var(--t);text-align:center}
+.pos-btn:hover{border-color:var(--ink-2);color:var(--ink-2)}.pos-btn.active{background:var(--ink);color:white;border-color:var(--ink)}
+.logo-size-row,.opacity-row{display:flex;align-items:center;gap:9px;margin-bottom:5px}
+.logo-size-row label,.opacity-row label{font-size:11px;color:var(--ink-3);margin:0;white-space:nowrap;flex-shrink:0}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:3px;background:var(--border);border-radius:2px;outline:none;padding:0;border:none;cursor:pointer}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ink);cursor:pointer}
+.size-value{font-size:11px;color:var(--ink-3);min-width:32px;text-align:right}
+.format-pills{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.format-pill{font-size:10px;font-weight:500;padding:2px 6px;border-radius:20px;border:1px solid var(--border);color:var(--ink-3);background:white}
+.format-pill.ok{border-color:#b8d4b0;color:var(--green);background:#f0f7ee}
+.format-pill.warn{border-color:#d4c4b0;color:var(--amber);background:#fdf6ed}
+
+/* ── Right panel ── */
+.panel-output{padding:40px;background:white;overflow-y:auto;max-height:calc(100vh - 64px)}
+.output-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;color:var(--ink-3);min-height:400px}
+.empty-icon{width:48px;height:48px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.empty-title{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink-3)}
+.empty-sub{font-size:13px;max-width:280px;line-height:1.6;font-weight:300}
+.output-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:16px}
+.output-title{font-family:'DM Serif Display',serif;font-size:13px;color:var(--ink-3);letter-spacing:.5px;text-transform:uppercase}
+.output-actions{display:flex;gap:6px;flex-shrink:0}
+.tabs{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
+.tab-btn{font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;color:var(--ink-3);background:white;border:none;border-right:1px solid var(--border);padding:9px 13px;cursor:pointer;transition:all var(--t);flex:1;letter-spacing:.2px}
+.tab-btn:last-child{border-right:none}.tab-btn:hover{background:var(--paper-2);color:var(--ink-2)}.tab-btn.active{background:var(--ink);color:white}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.risk-card{border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:14px}
+.risk-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.risk-score-wrap{text-align:center}.risk-score{font-family:'DM Serif Display',serif;font-size:40px;line-height:1}
+.risk-score.low{color:#2d6a4f}.risk-score.medium{color:#b8995a}.risk-score.high{color:#c0392b}
+.risk-label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3);margin-top:3px}
+.risk-verdict{flex:1;margin-left:18px}.risk-verdict-title{font-family:'DM Serif Display',serif;font-size:17px;margin-bottom:4px}
+.risk-verdict-sub{font-size:13px;color:var(--ink-2);font-weight:300;line-height:1.5}
+.risk-flags{display:flex;flex-direction:column;gap:7px}
+.risk-flag{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;border-radius:var(--radius);font-size:13px}
+.risk-flag.danger{background:#fef5f4;border:1px solid #f5c6c2;color:#7a2020}
+.risk-flag.warning{background:#fdf8ed;border:1px solid #f0d98a;color:#6b4c10}
+.risk-flag.ok{background:#f0f7ee;border:1px solid #b8d4b0;color:#1e4d30}
+.risk-flag-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.risk-flag-text{line-height:1.5}.risk-flag-text strong{display:block;font-weight:500;margin-bottom:2px}
+.client-version-card{border:1px solid var(--border);border-radius:var(--radius);padding:22px}
+.client-version-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:500;letter-spacing:1px;text-transform:uppercase;color:var(--green);background:#f0f7ee;border:1px solid #b8d4b0;padding:3px 8px;border-radius:20px;margin-bottom:12px}
+.client-section{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.client-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.client-section-title{font-family:'DM Serif Display',serif;font-size:15px;margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.client-section-body{font-size:13px;color:var(--ink-2);line-height:1.7;font-weight:300}
+.client-highlight{background:#fafaf0;border-left:2px solid var(--gold);padding:7px 11px;border-radius:0 2px 2px 0;margin-top:7px;font-size:12px;color:var(--ink-2)}
+.country-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;background:var(--paper-2);border:1px solid var(--border);padding:4px 10px;border-radius:20px;margin-bottom:14px;color:var(--ink-2)}
+.clause-card{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:9px;overflow:hidden}
+.clause-header{display:flex;align-items:center;justify-content:space-between;padding:11px 13px;cursor:pointer;transition:background var(--t)}.clause-header:hover{background:var(--paper-2)}
+.clause-title{font-size:13px;font-weight:500;color:var(--ink)}
+.clause-tag{font-size:10px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;padding:2px 7px;border-radius:20px}
+.clause-tag.mandatory{background:#fef5f4;color:var(--red);border:1px solid #f5c6c2}
+.clause-tag.recommended{background:#fdf8ed;color:var(--amber);border:1px solid #f0d98a}
+.clause-tag.optional{background:#f0f7ee;color:var(--green);border:1px solid #b8d4b0}
+.clause-body{display:none;padding:0 13px 13px;font-size:13px;color:var(--ink-2);line-height:1.7;font-weight:300;border-top:1px solid var(--border)}
+.clause-body.open{display:block}.clause-text{padding-top:11px}
+.copy-clause{font-size:11px;color:var(--ink-3);background:none;border:1px solid var(--border);border-radius:var(--radius);padding:4px 8px;cursor:pointer;margin-top:7px;font-family:'DM Sans',sans-serif;transition:all var(--t)}.copy-clause:hover{background:var(--ink);color:white;border-color:var(--ink)}
+.contract-wrapper{position:relative}
+.logo-watermark{position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;z-index:1}
+.contract-logo-header,.contract-logo-footer{display:flex;align-items:center}
+.contract-logo-header{margin-bottom:14px}.contract-logo-footer{margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+.align-left{justify-content:flex-start}.align-center{justify-content:center}.align-right{justify-content:flex-end}
+.contract-header-block{text-align:center;margin-bottom:28px;padding-bottom:18px;border-bottom:2px solid var(--ink);position:relative;z-index:2}
+.contract-header-block h1{font-family:'DM Serif Display',serif;font-size:24px;letter-spacing:-.5px;margin-bottom:5px}
+.contract-header-block .meta{font-size:12px;color:var(--ink-3);letter-spacing:.5px;text-transform:uppercase}
+.contract-section{margin-bottom:18px;position:relative;z-index:2}
+.contract-section h2{font-family:'DM Serif Display',serif;font-size:15px;font-weight:400;margin-bottom:7px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.contract-section p{font-size:13px;line-height:1.8;color:var(--ink-2);font-weight:300}
+.signature-block{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:32px;padding-top:18px;border-top:1px solid var(--border);position:relative;z-index:2}
+.sig-party .sig-name{font-weight:500;font-size:13px;margin-bottom:3px}
+.sig-party .sig-role{font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:16px}
+.sig-line{border-bottom:1px solid var(--ink);height:26px;margin-bottom:5px}.sig-label{font-size:11px;color:var(--ink-3)}
+.loading-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:260px;gap:14px;color:var(--ink-3)}
+.loader{width:26px;height:26px;border:1.5px solid var(--border);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:13px;font-weight:300}
+.cursor{display:inline-block;width:2px;height:13px;background:var(--ink);margin-left:2px;vertical-align:middle;animation:blink .9s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.toast{position:fixed;bottom:22px;right:22px;background:var(--ink);color:white;font-size:13px;padding:10px 17px;border-radius:var(--radius);opacity:0;transform:translateY(8px);transition:all .3s ease;z-index:1000;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.modal-overlay{position:fixed;inset:0;background:rgba(15,15,15,.4);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s ease}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:white;border:1px solid var(--border);padding:26px;width:400px;max-width:90vw;border-radius:var(--radius);transform:translateY(12px);transition:transform .2s ease}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-title{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:5px}
+.modal-sub{font-size:13px;color:var(--ink-3);margin-bottom:18px;font-weight:300}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+@media(max-width:960px){.app{grid-template-columns:1fr}.panel-form{position:static;max-height:none;border-right:none;border-bottom:1px solid var(--border)}.panel-output{max-height:none}header{padding:0 20px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><span class="logo-word">SignReady</span><span class="logo-badge">PRO</span></div>
+  <div class="api-status"><div class="status-dot" id="statusDot"></div><span id="statusText">Demo mode</span></div>
+</header>
+
+<div class="app">
+<div class="panel-form">
+  <h1 class="panel-title">Generate your contract</h1>
+  <p class="panel-subtitle">Fill in the details — ready in seconds.</p>
+
+  <div class="api-section">
+    <div class="api-section-label">License Key</div>
+    <div class="api-row"><input type="password" id="apiKey" placeholder="Enter your license key..." style="flex:1"><button class="btn-secondary" onclick="saveApiKey()">Save</button></div>
+    <div style="font-size:11px;color:var(--ink-3);margin-top:5px">Your key is stored on your device only. <a href="https://console.anthropic.com" target="_blank" style="color:var(--gold);text-decoration:none">Get your key →</a></div>
+  </div>
+  <div class="demo-banner"><strong>★ Demo:</strong> 1 free contract without an license key.</div>
+
+  <!-- Logo (Full only) -->
+  <div class="api-section">
+    <div class="api-section-label">Your Logo <span style="color:var(--gold);font-size:10px;letter-spacing:.5px">✦ FULL</span></div>
+    <div class="full-only" id="logoSection">
+      <div class="logo-drop-zone" id="dropZone" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+        <input type="file" id="logoInput" accept=".png,.jpg,.jpeg,.svg,.webp,.gif" onchange="handleLogoSelect(event)">
+        <div style="font-size:18px;margin-bottom:3px">🖼</div>
+        <div style="font-size:12px;color:var(--ink-2)">Drop logo here or click to browse</div>
+      </div>
+      <div class="format-pills">
+        <span class="format-pill ok">PNG</span><span class="format-pill ok">SVG</span><span class="format-pill ok">WebP</span><span class="format-pill warn">JPG</span><span class="format-pill warn">GIF</span>
+      </div>
+      <div class="logo-preview-box" id="logoPreview">
+        <img id="logoPreviewImg" class="logo-preview-img" src="" alt="">
+        <div class="logo-preview-info"><div class="logo-preview-name" id="logoPreviewName"></div><div class="logo-preview-size" id="logoPreviewSize"></div></div>
+        <button class="logo-remove" onclick="removeLogo()">✕</button>
+      </div>
+      <div class="logo-controls" id="logoControls">
+        <div style="font-size:11px;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:var(--ink-3);margin:9px 0 6px">Position</div>
+        <div class="logo-position-grid">
+          <button class="pos-btn active" id="pos-header-left" onclick="setPosition('header','left')">Header left</button>
+          <button class="pos-btn" id="pos-header-center" onclick="setPosition('header','center')">Header center</button>
+          <button class="pos-btn" id="pos-header-right" onclick="setPosition('header','right')">Header right</button>
+          <button class="pos-btn" id="pos-footer-left" onclick="setPosition('footer','left')">Footer left</button>
+          <button class="pos-btn" id="pos-footer-center" onclick="setPosition('footer','center')">Footer center</button>
+          <button class="pos-btn" id="pos-footer-right" onclick="setPosition('footer','right')">Footer right</button>
+          <button class="pos-btn" id="pos-watermark" onclick="setPosition('watermark','center')" style="grid-column:1/-1">Watermark (background)</button>
+        </div>
+        <div class="logo-size-row"><label>Size</label><input type="range" id="logoSize" min="40" max="200" value="80" oninput="updateLogoSize()"><span class="size-value" id="logoSizeVal">80px</span></div>
+        <div class="opacity-row" id="opacityRow" style="display:none"><label>Opacity</label><input type="range" id="logoOpacity" min="5" max="40" value="12" oninput="updateOpacity()"><span class="size-value" id="logoOpacityVal">12%</span></div>
+      </div>
+      <div class="full-only-overlay" id="logoLock"><div class="lock-icon">🔒</div><div class="lock-text">Full Version</div><div class="lock-sub">Add your logo with the full version</div></div>
+    </div>
+  </div>
+
+  <!-- Parties -->
+  <div class="form-section">
+    <div class="section-label">Parties</div>
+    <div class="field-row">
+      <div class="field"><label>Your full name</label><input type="text" id="freelancerName" placeholder="Jane Smith"></div>
+      <div class="field"><label>Your country</label>
+        <select id="freelancerCountry">
+          <option value="">Select...</option>
+          <option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option>
+          <option value="Mexico">México</option><option value="Spain">España</option><option value="Argentina">Argentina</option>
+          <option value="Colombia">Colombia</option><option value="Chile">Chile</option><option>Germany</option><option>France</option><option>Brazil</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Client name / company</label><input type="text" id="clientName" placeholder="Acme Inc."></div>
+      <div class="field"><label>Client email</label><input type="email" id="clientEmail" placeholder="client@email.com"></div>
+    </div>
+  </div>
+
+  <!-- Project -->
+  <div class="form-section">
+    <div class="section-label">Project</div>
+    <div class="field"><label>Service type</label>
+      <select id="serviceType">
+        <option value="">Select...</option>
+        <option>Web Development</option><option>Mobile App Development</option><option>Graphic Design</option>
+        <option>UI/UX Design</option><option>Copywriting</option><option>Translation</option>
+        <option>Video Editing</option><option>Photography</option><option>Consulting</option><option>Other</option>
+      </select>
+    </div>
+    <div class="field"><label>Project description & deliverables</label>
+      <textarea id="projectDesc" placeholder="Describe what you'll deliver in detail…"></textarea>
+    </div>
+  </div>
+
+  <!-- Payment -->
+  <div class="form-section">
+    <div class="section-label">Payment</div>
+    <div class="field-row-3">
+      <div class="field"><label>Total amount</label><input type="number" id="totalAmount" placeholder="2500"></div>
+      <div class="field"><label>Currency</label>
+        <select id="currency">
+          <option value="USD">USD $</option><option value="EUR">EUR €</option><option value="GBP">GBP £</option>
+          <option value="CAD">CAD $</option><option value="AUD">AUD $</option><option value="MXN">MXN $</option>
+          <option value="COP">COP $</option><option value="ARS">ARS $</option><option value="BRL">BRL R$</option>
+          <option value="JPY">JPY ¥</option><option value="INR">INR ₹</option><option value="CHF">CHF</option>
+        </select>
+      </div>
+      <div class="field"><label>Deposit %</label>
+        <select id="depositPct"><option value="0">No deposit</option><option value="25">25%</option><option value="50" selected>50%</option><option value="100">100% upfront</option></select>
+      </div>
+    </div>
+
+    <!-- Multi payment method selector -->
+    <div class="field">
+      <label>Payment methods <span style="font-weight:300;color:var(--ink-3)">(select all that apply)</span></label>
+      <div class="payment-grid" id="paymentGrid">
+        <div class="pm-chip selected" data-value="Bank Transfer" onclick="togglePayment(this)"><span class="pm-icon">🏦</span><span class="pm-label">Bank Transfer</span></div>
+        <div class="pm-chip" data-value="PayPal" onclick="togglePayment(this)"><span class="pm-icon">🅿️</span><span class="pm-label">PayPal</span></div>
+        <div class="pm-chip" data-value="Stripe" onclick="togglePayment(this)"><span class="pm-icon">💳</span><span class="pm-label">Stripe</span></div>
+        <div class="pm-chip" data-value="Wise" onclick="togglePayment(this)"><span class="pm-icon">🌍</span><span class="pm-label">Wise</span></div>
+        <div class="pm-chip" data-value="Venmo" onclick="togglePayment(this)"><span class="pm-icon">💜</span><span class="pm-label">Venmo</span></div>
+        <div class="pm-chip" data-value="Cash App" onclick="togglePayment(this)"><span class="pm-icon">💵</span><span class="pm-label">Cash App</span></div>
+        <div class="pm-chip" data-value="Zelle" onclick="togglePayment(this)"><span class="pm-icon">⚡</span><span class="pm-label">Zelle</span></div>
+        <div class="pm-chip" data-value="Revolut" onclick="togglePayment(this)"><span class="pm-icon">🔵</span><span class="pm-label">Revolut</span></div>
+        <div class="pm-chip" data-value="SPEI" onclick="togglePayment(this)"><span class="pm-icon">🇲🇽</span><span class="pm-label">SPEI</span></div>
+        <div class="pm-chip" data-value="Mercado Pago" onclick="togglePayment(this)"><span class="pm-icon">🛒</span><span class="pm-label">Mercado Pago</span></div>
+        <div class="pm-chip" data-value="Payoneer" onclick="togglePayment(this)"><span class="pm-icon">🌐</span><span class="pm-label">Payoneer</span></div>
+        <div class="pm-chip" data-value="Crypto (USDC/BTC)" onclick="togglePayment(this)"><span class="pm-icon">₿</span><span class="pm-label">Crypto</span></div>
+        <div class="pm-chip" data-value="Check" onclick="togglePayment(this)"><span class="pm-icon">📄</span><span class="pm-label">Check</span></div>
+        <div class="pm-chip" data-value="Cash" onclick="togglePayment(this)"><span class="pm-icon">💰</span><span class="pm-label">Cash</span></div>
+        <div class="pm-chip" data-value="Invoice (Net 30)" onclick="togglePayment(this)"><span class="pm-icon">🧾</span><span class="pm-label">Invoice</span></div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field"><label>Payment terms</label>
+        <select id="paymentTerms"><option>Upon delivery</option><option>Net 7</option><option>Net 15</option><option>Net 30</option></select>
+      </div>
+      <div class="field"><label>Late fee</label>
+        <select id="lateFee"><option value="none">None</option><option value="1.5% per month" selected>1.5% / month</option><option value="2% per month">2% / month</option><option value="flat $50">Flat $50</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="form-section">
+    <div class="section-label">Timeline</div>
+    <div class="field-row">
+      <div class="field"><label>Start date</label><input type="date" id="startDate"></div>
+      <div class="field"><label>Delivery date</label><input type="date" id="endDate"></div>
+    </div>
+    <div class="field"><label>Revision rounds</label>
+      <select id="revisions"><option>1 round</option><option selected>2 rounds</option><option>3 rounds</option><option>Unlimited</option><option>None</option></select>
+    </div>
+  </div>
+
+  <!-- Contract Sections Customizer -->
+  <div class="sections-customizer">
+    <div class="section-label" style="margin-bottom:12px">Contract Sections</div>
+    <div id="sectionsList"></div>
+  </div>
+
+  <button class="btn-primary" onclick="generateAll()">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1v13M1 7.5h13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    Generate Contract
+  </button>
+  <div style="margin-top:9px"><button class="btn-secondary" style="width:100%;background:transparent" onclick="fillDemo()">Fill with sample data</button></div>
+</div>
+
+<!-- RIGHT OUTPUT -->
+<div class="panel-output" id="outputPanel">
+  <div class="output-empty" id="emptyState">
+    <div class="empty-icon"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M5 3h10a1 1 0 011 1v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.2"/><path d="M7 7h6M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+    <div class="empty-title">Your contract will appear here</div>
+    <div class="empty-sub">Customize your sections, fill in the form, and click Generate.</div>
+  </div>
+  <div id="loadingState" style="display:none"><div class="loading-state"><div class="loader"></div><div class="loading-text" id="loadingText">Drafting your contract…</div></div></div>
+  <div id="mainOutput" style="display:none">
+    <div class="output-header">
+      <div class="output-title">Contract Ready</div>
+      <div class="output-actions">
+        <button class="btn-icon" onclick="copyContract()"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="3.5" y=".5" width="9" height="9" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M.5 4.5v8h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Copy</button>
+        <button class="btn-icon" onclick="downloadPDF()"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v7M4 5.5l2.5 2.5 2.5-2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M1 11h11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>PDF</button>
+        <button class="btn-icon" onclick="openEmailModal()"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="3" width="11" height="7" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M1 4l5.5 3.5L12 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Email</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('contract',this)">Contract</button>
+      <button class="tab-btn" onclick="switchTab('risk',this)">⚠ Risk</button>
+      <button class="tab-btn" onclick="switchTab('client',this)">👤 Client View</button>
+      <button class="tab-btn" onclick="switchTab('clauses',this)">🌍 Clauses</button>
+    </div>
+    <div class="tab-pane active" id="tab-contract"><div id="contractContent" class="contract-wrapper"></div></div>
+    <div class="tab-pane" id="tab-risk"><div id="riskContent"><div class="loading-state" style="min-height:180px"><div class="loader"></div><div class="loading-text">Analyzing risk…</div></div></div></div>
+    <div class="tab-pane" id="tab-client"><div id="clientContent"><div class="loading-state" style="min-height:180px"><div class="loader"></div><div class="loading-text">Generating client summary…</div></div></div></div>
+    <div class="tab-pane" id="tab-clauses"><div id="clausesContent"><div class="loading-state" style="min-height:180px"><div class="loader"></div><div class="loading-text">Loading country clauses…</div></div></div></div>
+  </div>
+</div>
+</div>
+
+<div class="modal-overlay" id="emailModal">
+  <div class="modal">
+    <div class="modal-title">Send to client</div>
+    <div class="modal-sub">Opens your email client with the contract.</div>
+    <div class="field"><label>Client email</label><input type="email" id="modalEmail"></div>
+    <div class="field"><label>Your name</label><input type="text" id="modalSender"></div>
+    <div class="field"><label>Message (optional)</label><textarea id="modalMessage" style="min-height:52px" placeholder="Hi! Please find our contract below…"></textarea></div>
+    <div class="modal-actions"><button class="btn-primary" style="flex:1" onclick="sendEmail()">Send</button><button class="btn-secondary" onclick="closeEmailModal()">Cancel</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ──
+let generatedContract='',contractData={},demoUsed=false;
+let logoDataURL=null,logoPosition='header',logoAlign='left',logoSize=80,logoOpacity=12;
+const isFullVersion=()=>!!localStorage.getItem('fc_license_key');
+
+// ── Contract sections config ──
+const CONTRACT_SECTIONS=[
+  {id:'scope',label:'Scope of Work',icon:'📋',enabled:true,fields:[
+    {id:'deliverables',label:'Specific deliverables',type:'textarea',placeholder:'List the exact files, pages, or outputs you will deliver…',value:''}
+  ]},
+  {id:'timeline',label:'Timeline & Milestones',icon:'📅',enabled:true,fields:[
+    {id:'milestones',label:'Milestones (optional)',type:'textarea',placeholder:'e.g. Week 1: wireframes. Week 2: design. Week 3: development.',value:''}
+  ]},
+  {id:'payment',label:'Fees & Payment',icon:'💰',enabled:true,fields:[
+    {id:'invoiceNote',label:'Invoice note (optional)',type:'text',placeholder:'e.g. Include PO number on all invoices',value:''}
+  ]},
+  {id:'revisions',label:'Revisions & Changes',icon:'✏️',enabled:true,fields:[
+    {id:'revisionRate',label:'Extra revision hourly rate',type:'text',placeholder:'e.g. $80/hour for additional rounds',value:''}
+  ]},
+  {id:'ip',label:'Intellectual Property',icon:'©️',enabled:true,fields:[
+    {id:'ipNote',label:'IP special condition',type:'text',placeholder:'e.g. Source files remain property of freelancer until full payment',value:''}
+  ]},
+  {id:'confidentiality',label:'Confidentiality (NDA)',icon:'🔒',enabled:true,fields:[
+    {id:'ndaDuration',label:'NDA duration',type:'select',options:['1 year','2 years','3 years','5 years','Indefinitely'],value:'2 years'}
+  ]},
+  {id:'termination',label:'Termination & Cancellation',icon:'🚫',enabled:true,fields:[
+    {id:'killFee',label:'Kill fee %',type:'select',options:['25%','50%','75%','100% of completed work'],value:'50%'}
+  ]},
+  {id:'liability',label:'Limitation of Liability',icon:'⚖️',enabled:true,fields:[]},
+  {id:'warranty',label:'Warranty & Guarantee',icon:'✅',enabled:false,fields:[
+    {id:'warrantyPeriod',label:'Warranty period',type:'select',options:['30 days','60 days','90 days','6 months','1 year'],value:'30 days'},
+    {id:'warrantyScope',label:'What is covered',type:'text',placeholder:'e.g. Bug fixes and minor adjustments only',value:''}
+  ]},
+  {id:'expenses',label:'Expenses & Reimbursements',icon:'🧾',enabled:false,fields:[
+    {id:'expenseLimit',label:'Pre-approval limit',type:'text',placeholder:'e.g. Expenses over $50 require prior written approval',value:''}
+  ]},
+  {id:'credits',label:'Portfolio & Credits',icon:'🎨',enabled:false,fields:[
+    {id:'creditNote',label:'Credit conditions',type:'text',placeholder:'e.g. Freelancer may display work in portfolio after launch',value:''}
+  ]},
+  {id:'dispute',label:'Dispute Resolution',icon:'🤝',enabled:true,fields:[
+    {id:'disputeMethod',label:'Resolution method',type:'select',options:['Arbitration','Mediation','Court of jurisdiction','Negotiation first, then arbitration'],value:'Arbitration'}
+  ]},
+  {id:'governing',label:'Governing Law',icon:'🌐',enabled:true,fields:[]},
+];
+
+// ── Build sections UI ──
+function buildSectionsUI(){
+  const list=document.getElementById('sectionsList');
+  list.innerHTML='';
+  CONTRACT_SECTIONS.forEach((sec,i)=>{
+    const hasFields=sec.fields.length>0;
+    const fieldsHTML=sec.fields.map(f=>{
+      if(f.type==='textarea')return`<div class="cs-field"><label>${f.label}</label><textarea id="csf-${f.id}" placeholder="${f.placeholder}">${f.value}</textarea></div>`;
+      if(f.type==='select')return`<div class="cs-field"><label>${f.label}</label><select id="csf-${f.id}">${f.options.map(o=>`<option${o===f.value?' selected':''}>${o}</option>`).join('')}</select></div>`;
+      return`<div class="cs-field"><label>${f.label}</label><input type="text" id="csf-${f.id}" placeholder="${f.placeholder}" value="${f.value}"></div>`;
+    }).join('');
+    list.innerHTML+=`
+    <div class="cs-section${sec.enabled?'':' disabled'}" id="css-${sec.id}">
+      <div class="cs-header" onclick="toggleSectionExpand('${sec.id}',${hasFields})">
+        <label class="cs-toggle" onclick="event.stopPropagation()">
+          <input type="checkbox" id="cst-${sec.id}"${sec.enabled?' checked':''} onchange="toggleSection('${sec.id}',this.checked)">
+          <span class="cs-slider"></span>
+        </label>
+        <span class="cs-title">${sec.icon} ${sec.label}</span>
+        ${hasFields?`<span class="cs-expand-icon" id="csei-${sec.id}">▼</span>`:''}
+      </div>
+      ${hasFields?`<div class="cs-body" id="csb-${sec.id}">${fieldsHTML}</div>`:''}
+    </div>`;
+  });
+}
+
+function toggleSection(id,enabled){
+  const sec=CONTRACT_SECTIONS.find(s=>s.id===id);
+  if(sec)sec.enabled=enabled;
+  const el=document.getElementById('css-'+id);
+  if(el)el.classList.toggle('disabled',!enabled);
+}
+function toggleSectionExpand(id,hasFields){
+  if(!hasFields)return;
+  const body=document.getElementById('csb-'+id);
+  const icon=document.getElementById('csei-'+id);
+  if(body){body.classList.toggle('open');if(icon)icon.classList.toggle('open')}
+}
+
+// ── Payment multi-select ──
+function togglePayment(chip){chip.classList.toggle('selected')}
+function getSelectedPayments(){
+  return Array.from(document.querySelectorAll('.pm-chip.selected')).map(c=>c.dataset.value);
+}
+
+// ── Init ──
+window.onload=()=>{
+  buildSectionsUI();
+  const k=localStorage.getItem('fc_license_key');
+  if(k){document.getElementById('apiKey').value=k;updateApiStatus(true)}
+  updateLockState();
+  const today=new Date(),next=new Date(today);next.setMonth(next.getMonth()+1);
+  document.getElementById('startDate').value=today.toISOString().split('T')[0];
+  document.getElementById('endDate').value=next.toISOString().split('T')[0];
+};
+function saveApiKey(){
+  const k=document.getElementById('apiKey').value.trim();
+  if(!k)return showToast('Enter an license key first.');
+  localStorage.setItem('fc_license_key',k);updateApiStatus(true);updateLockState();showToast('license key saved — full version unlocked! 🎉');
+}
+function updateApiStatus(a){
+  document.getElementById('statusDot').className='status-dot'+(a?' active':'');
+  document.getElementById('statusText').textContent=a?'✓ License active':'Demo mode';
+}
+function updateLockState(){
+  const lock=document.getElementById('logoLock');
+  if(lock)lock.style.display=isFullVersion()?'none':'flex';
+}
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');btn.classList.add('active');
+}
+
+// ── Logo ──
+function handleDragOver(e){e.preventDefault();document.getElementById('dropZone').classList.add('drag-over')}
+function handleDragLeave(){document.getElementById('dropZone').classList.remove('drag-over')}
+function handleDrop(e){e.preventDefault();document.getElementById('dropZone').classList.remove('drag-over');const f=e.dataTransfer.files[0];if(f)processLogoFile(f)}
+function handleLogoSelect(e){const f=e.target.files[0];if(f)processLogoFile(f)}
+function processLogoFile(file){
+  if(!isFullVersion()){showToast('Activate your license to use custom logos.');return}
+  if(!['image/png','image/jpeg','image/svg+xml','image/webp','image/gif'].includes(file.type)){showToast('Use PNG, JPG, SVG, WebP, or GIF.');return}
+  if(file.size>5*1024*1024){showToast('Max file size is 5MB.');return}
+  const r=new FileReader();
+  r.onload=e=>{
+    logoDataURL=e.target.result;
+    document.getElementById('logoPreviewImg').src=logoDataURL;
+    document.getElementById('logoPreviewName').textContent=file.name;
+    document.getElementById('logoPreviewSize').textContent=formatBytes(file.size)+' · '+file.type.split('/')[1].toUpperCase();
+    document.getElementById('logoPreview').classList.add('visible');
+    document.getElementById('logoControls').classList.add('visible');
+    if(generatedContract)renderContractHTML(generatedContract,contractData);
+    showToast('Logo uploaded.');
+  };r.readAsDataURL(file);
+}
+function removeLogo(){logoDataURL=null;document.getElementById('logoInput').value='';document.getElementById('logoPreview').classList.remove('visible');document.getElementById('logoControls').classList.remove('visible');if(generatedContract)renderContractHTML(generatedContract,contractData)}
+function setPosition(p,a){
+  logoPosition=p;logoAlign=a;
+  document.querySelectorAll('.pos-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(p==='watermark'?'pos-watermark':`pos-${p}-${a}`)?.classList.add('active');
+  document.getElementById('opacityRow').style.display=p==='watermark'?'flex':'none';
+  if(generatedContract)renderContractHTML(generatedContract,contractData);
+}
+function updateLogoSize(){logoSize=parseInt(document.getElementById('logoSize').value);document.getElementById('logoSizeVal').textContent=logoSize+'px';if(generatedContract)renderContractHTML(generatedContract,contractData)}
+function updateOpacity(){logoOpacity=parseInt(document.getElementById('logoOpacity').value);document.getElementById('logoOpacityVal').textContent=logoOpacity+'%';if(generatedContract)renderContractHTML(generatedContract,contractData)}
+function formatBytes(b){if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(0)+' KB';return(b/1048576).toFixed(1)+' MB'}
+
+// ── Demo fill ──
+function fillDemo(){
+  document.getElementById('freelancerName').value='Alex Rivera';
+  document.getElementById('freelancerCountry').value='United States';
+  document.getElementById('clientName').value='Bright Digital LLC';
+  document.getElementById('clientEmail').value='hello@brightdigital.com';
+  document.getElementById('serviceType').value='Web Development';
+  document.getElementById('projectDesc').value='A 5-page responsive website: Homepage, About, Services, Portfolio, Contact. Built in React + Tailwind. Mobile-first. 2 revision rounds. Deployed to Vercel.';
+  document.getElementById('totalAmount').value='3200';
+  document.getElementById('currency').value='USD';
+}
+
+// ── Get enabled sections info ──
+function getEnabledSectionsPrompt(){
+  const enabled=CONTRACT_SECTIONS.filter(s=>s.enabled);
+  return enabled.map((s,i)=>{
+    let extra='';
+    s.fields.forEach(f=>{
+      const el=document.getElementById('csf-'+f.id);
+      if(el&&el.value.trim())extra+=` [${f.label}: ${el.value.trim()}]`;
+    });
+    return`${i+1}. ${s.label}${extra}`;
+  }).join('\n');
+}
+
+// ── GENERATE ──
+async function generateAll(){
+  const apiKey=localStorage.getItem('fc_license_key')||'';
+  const payments=getSelectedPayments();
+  if(payments.length===0){showToast('Select at least one payment method.');return}
+
+  contractData={
+    freelancerName:document.getElementById('freelancerName').value.trim(),
+    freelancerCountry:document.getElementById('freelancerCountry').value,
+    clientName:document.getElementById('clientName').value.trim(),
+    clientEmail:document.getElementById('clientEmail').value.trim(),
+    serviceType:document.getElementById('serviceType').value,
+    projectDesc:document.getElementById('projectDesc').value.trim(),
+    totalAmount:document.getElementById('totalAmount').value,
+    currency:document.getElementById('currency').value,
+    depositPct:document.getElementById('depositPct').value,
+    paymentMethods:payments,
+    paymentTerms:document.getElementById('paymentTerms').value,
+    startDate:document.getElementById('startDate').value,
+    endDate:document.getElementById('endDate').value,
+    revisions:document.getElementById('revisions').value,
+    lateFee:document.getElementById('lateFee').value,
+    enabledSections:getEnabledSectionsPrompt(),
+  };
+
+  if(!contractData.freelancerName||!contractData.clientName||!contractData.projectDesc||!contractData.totalAmount){showToast('Please fill in the required fields.');return}
+  if(!apiKey){if(demoUsed){showToast('Demo limit reached. Add your license key to continue.');return}demoUsed=true}
+
+  const spanishCountries=['Mexico','Spain','Argentina','Colombia','Chile'];
+  const lang=spanishCountries.includes(contractData.freelancerCountry)?'Spanish':'English';
+  const paymentStr=payments.length===1?payments[0]:`any of the following: ${payments.join(', ')}`;
+  const deposit=contractData.depositPct>0
+    ?`A deposit of ${contractData.depositPct}% (${contractData.currency} ${(contractData.totalAmount*contractData.depositPct/100).toFixed(2)}) is due before work begins. Remaining balance due ${contractData.paymentTerms}.`
+    :`Full payment of ${contractData.currency} ${contractData.totalAmount} due ${contractData.paymentTerms}.`;
+
+  document.getElementById('emptyState').style.display='none';
+  document.getElementById('mainOutput').style.display='none';
+  document.getElementById('loadingState').style.display='flex';
+  const msgs=['Drafting your contract…','Adding custom sections…','Running risk analysis…','Generating client summary…','Loading country clauses…'];
+  let mi=0;const iv=setInterval(()=>{document.getElementById('loadingText').textContent=msgs[++mi%msgs.length]},1600);
+
+  const headers={'Content-Type':'application/json','anthropic-dangerous-direct-browser-calls':'true'};
+  if(apiKey)headers['x-api-key']=apiKey;
+  const callAPI=async(prompt,maxTokens=2500)=>{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTokens,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();return d.content?.[0]?.text||'';
+  };
+
+  const contractPrompt=`Generate a professional freelance service contract in ${lang}.
+
+FREELANCER: ${contractData.freelancerName}, ${contractData.freelancerCountry||'—'}
+CLIENT: ${contractData.clientName} (${contractData.clientEmail})
+SERVICE: ${contractData.serviceType}
+PROJECT: ${contractData.projectDesc}
+FEE: ${contractData.currency} ${contractData.totalAmount}
+PAYMENT: ${deposit} Accepted via ${paymentStr}.
+${contractData.lateFee!=='none'?`LATE FEE: ${contractData.lateFee}`:''}
+START: ${contractData.startDate} | DELIVERY: ${contractData.endDate}
+REVISIONS: ${contractData.revisions}
+
+INCLUDE ONLY THESE SECTIONS (in order, with their custom details):
+${contractData.enabledSections}
+
+Also include: Parties & Recitals at the top, and Entire Agreement + Signatures at the end.
+Clear professional language. No placeholders. Fill in all details.`;
+
+  const riskPrompt=`Analyze this freelance project for risk.
+PROJECT: ${contractData.projectDesc}
+CLIENT: ${contractData.clientName}
+FEE: ${contractData.currency} ${contractData.totalAmount}
+TIMELINE: ${contractData.startDate} to ${contractData.endDate}
+PAYMENTS: ${payments.join(', ')}
+Respond ONLY with valid JSON (no markdown):
+{"score":<0-100>,"level":"<low|medium|high>","verdict":"<2 sentences>","flags":[{"type":"<danger|warning|ok>","title":"<title>","detail":"<1-2 sentences>"}]}
+Include 5 flags covering scope, timeline, payment risk, client signals, IP risk.`;
+
+  const clientPrompt=`Explain this contract to a non-legal client simply.
+FREELANCER: ${contractData.freelancerName} | CLIENT: ${contractData.clientName}
+SERVICE: ${contractData.serviceType} | PROJECT: ${contractData.projectDesc}
+FEE: ${contractData.currency} ${contractData.totalAmount} | DEPOSIT: ${contractData.depositPct}%
+TIMELINE: ${contractData.startDate} → ${contractData.endDate} | REVISIONS: ${contractData.revisions}
+PAYMENTS: ${payments.join(', ')}
+Respond ONLY with valid JSON (no markdown):
+{"sections":[{"emoji":"<emoji>","title":"<plain title>","body":"<2-3 sentences plain language>","highlight":"<key thing or null>"}]}
+Cover: what they get, timeline, payment, revisions, ownership, cancellation.`;
+
+  const clausesPrompt=`Give jurisdiction-specific freelance contract clauses for ${contractData.freelancerCountry||'United States'} providing ${contractData.serviceType||'services'}.
+Respond ONLY with valid JSON (no markdown):
+{"country":"${contractData.freelancerCountry||'United States'}","clauses":[{"title":"<name>","tag":"<mandatory|recommended|optional>","text":"<legal clause text>","why":"<1 sentence>"}]}
+Include 5-7 clauses specific to local law (tax, IP, data protection, payment, disputes).`;
+
+  try{
+    const streamPromise=(async()=>{
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:3000,stream:true,messages:[{role:'user',content:contractPrompt}]})});
+      generatedContract='';
+      const reader=r.body.getReader(),decoder=new TextDecoder();
+      while(true){const{done,value}=await reader.read();if(done)break;
+        for(const line of decoder.decode(value).split('\n')){
+          if(line.startsWith('data: ')&&line.slice(6)!=='[DONE]'){try{const p=JSON.parse(line.slice(6));if(p.type==='content_block_delta'&&p.delta?.text)generatedContract+=p.delta.text}catch{}}
+        }
+      }
+    })();
+    const[,riskRaw,clientRaw,clausesRaw]=await Promise.all([streamPromise,callAPI(riskPrompt,1000),callAPI(clientPrompt,1500),callAPI(clausesPrompt,2000)]);
+    clearInterval(iv);
+    document.getElementById('loadingState').style.display='none';
+    document.getElementById('mainOutput').style.display='block';
+    renderContractHTML(generatedContract,contractData);
+    renderRisk(riskRaw);renderClientVersion(clientRaw);renderClauses(clausesRaw);
+  }catch(err){
+    clearInterval(iv);
+    document.getElementById('loadingState').style.display='none';
+    document.getElementById('emptyState').style.display='flex';
+    showToast('Error generating. Check your license key.');console.error(err);
+  }
+}
+
+// ── Render contract ──
+function renderContractHTML(text,data){
+  const el=document.getElementById('contractContent');let html='';
+  if(logoDataURL&&logoPosition==='header')html+=`<div class="contract-logo-header align-${logoAlign}"><img src="${logoDataURL}" style="height:${logoSize}px;max-width:${logoSize*3}px;object-fit:contain"></div>`;
+  html+=`<div class="contract-header-block" style="position:relative;z-index:2"><h1>Service Agreement</h1><div class="meta">${data.freelancerName} &nbsp;·&nbsp; ${data.clientName} &nbsp;·&nbsp; ${data.startDate}</div></div>`;
+  if(logoDataURL&&logoPosition==='watermark')html+=`<div class="logo-watermark"><img src="${logoDataURL}" style="max-width:${logoSize*2}px;opacity:${logoOpacity/100}"></div>`;
+  const lines=text.split('\n');let section='',content='';
+  for(const line of lines){const t=line.trim();if(!t)continue;
+    const isH=/^(\d+\.|#{1,3})\s/.test(t)||(t.length<60&&t===t.toUpperCase()&&t.length>3);
+    if(isH){if(section)html+=`<div class="contract-section"><h2>${section}</h2><p>${content}</p></div>`;section=t.replace(/^[\d#.\s]+/,'').replace(/\*\*/g,'');content='';}
+    else content+=(content?' ':'')+t.replace(/\*\*/g,'<strong>').replace(/\*/g,'');
+  }
+  if(section)html+=`<div class="contract-section"><h2>${section}</h2><p>${content}</p></div>`;
+  html+=`<div class="signature-block"><div class="sig-party"><div class="sig-name">${data.freelancerName}</div><div class="sig-role">Freelancer</div><div class="sig-line"></div><div class="sig-label">Signature &amp; Date</div></div><div class="sig-party"><div class="sig-name">${data.clientName}</div><div class="sig-role">Client</div><div class="sig-line"></div><div class="sig-label">Signature &amp; Date</div></div></div>`;
+  if(logoDataURL&&logoPosition==='footer')html+=`<div class="contract-logo-footer align-${logoAlign}"><img src="${logoDataURL}" style="height:${logoSize}px;max-width:${logoSize*3}px;object-fit:contain"></div>`;
+  el.innerHTML=html;
+}
+
+// ── Render risk ──
+function renderRisk(raw){
+  const el=document.getElementById('riskContent');
+  try{const d=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    const icons={danger:'🔴',warning:'🟡',ok:'🟢'};
+    let html=`<div class="risk-card"><div class="risk-header"><div class="risk-score-wrap"><div class="risk-score ${d.level}">${d.score}</div><div class="risk-label">Risk Score</div></div><div class="risk-verdict"><div class="risk-verdict-title">${d.level==='low'?'Low Risk ✓':d.level==='medium'?'Moderate Risk ⚠':'High Risk ✗'}</div><div class="risk-verdict-sub">${d.verdict}</div></div></div><div class="risk-flags">`;
+    for(const f of d.flags)html+=`<div class="risk-flag ${f.type}">${icons[f.type]||'•'}<div class="risk-flag-text"><strong>${f.title}</strong>${f.detail}</div></div>`;
+    el.innerHTML=html+`</div></div>`;
+  }catch{el.innerHTML=`<div style="padding:20px;color:var(--ink-3);font-size:13px">Could not parse risk analysis.</div>`}
+}
+
+// ── Render client version ──
+function renderClientVersion(raw){
+  const el=document.getElementById('clientContent');
+  try{const d=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    let html=`<div class="client-version-card"><div class="client-version-badge">👤 Plain Language Summary</div>`;
+    for(const s of d.sections)html+=`<div class="client-section"><div class="client-section-title">${s.emoji} ${s.title}</div><div class="client-section-body">${s.body}</div>${s.highlight?`<div class="client-highlight">💡 ${s.highlight}</div>`:''}</div>`;
+    el.innerHTML=html+`</div>`;
+  }catch{el.innerHTML=`<div style="padding:20px;color:var(--ink-3);font-size:13px">Could not generate client summary.</div>`}
+}
+
+// ── Render clauses ──
+function renderClauses(raw){
+  const el=document.getElementById('clausesContent');
+  try{const d=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    let html=`<div class="country-badge">🌍 ${d.country}</div>`;
+    for(let i=0;i<d.clauses.length;i++){const c=d.clauses[i];
+      html+=`<div class="clause-card"><div class="clause-header" onclick="toggleClause(${i})"><span class="clause-title">${c.title}</span><span class="clause-tag ${c.tag}">${c.tag}</span></div><div class="clause-body" id="clause-body-${i}"><div class="clause-text"><div style="font-size:11px;color:var(--ink-3);margin-bottom:7px">${c.why}</div><div style="font-size:13px;color:var(--ink-2);line-height:1.7;font-weight:300;font-style:italic;background:var(--paper-2);padding:11px;border-radius:var(--radius)">${c.text}</div><button class="copy-clause" onclick="copyClause(event,'${encodeURIComponent(c.text)}')">Copy clause</button></div></div></div>`;
+    }
+    el.innerHTML=html;
+  }catch{el.innerHTML=`<div style="padding:20px;color:var(--ink-3);font-size:13px">Could not load country clauses.</div>`}
+}
+function toggleClause(i){const b=document.getElementById('clause-body-'+i);b?.classList.toggle('open')}
+function copyClause(e,encoded){e.stopPropagation();navigator.clipboard.writeText(decodeURIComponent(encoded)).then(()=>showToast('Clause copied.'))}
+function copyContract(){if(!generatedContract)return;navigator.clipboard.writeText(generatedContract).then(()=>showToast('Copied to clipboard.'))}
+
+// ── PDF ──
+function downloadPDF(){
+  if(!generatedContract||!window.jspdf){showToast('Generate a contract first..');return}
+  const{jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const margin=20,pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),maxW=pw-margin*2;
+  let y=margin;
+  const addLogo=(yPos,pos)=>{if(!logoDataURL)return yPos;try{const fmt=logoDataURL.includes('png')?'PNG':'JPEG';const iw=logoSize*.264,ih=logoSize*.264;let x=margin;if(logoAlign==='center')x=(pw-iw)/2;if(logoAlign==='right')x=pw-margin-iw;if(pos==='watermark'){doc.addImage(logoDataURL,fmt,(pw-iw*2)/2,(ph-ih*2)/2,iw*2,ih*2);return yPos}doc.addImage(logoDataURL,fmt,x,yPos,iw,ih);return yPos+ih+4;}catch(e){return yPos}};
+  if(logoPosition==='watermark')addLogo(y,'watermark');
+  if(logoPosition==='header')y=addLogo(y,'header');
+  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('SERVICE AGREEMENT',pw/2,y+8,{align:'center'});y+=14;
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(`${contractData.freelancerName} · ${contractData.clientName} · ${contractData.startDate}`,pw/2,y,{align:'center'});y+=6;
+  doc.setDrawColor(0);doc.setLineWidth(.5);doc.line(margin,y,pw-margin,y);y+=8;
+  doc.setFontSize(10);const lines=doc.splitTextToSize(generatedContract,maxW);
+  for(const line of lines){if(y>ph-margin-20){doc.addPage();y=margin;if(logoPosition==='watermark')addLogo(y,'watermark')}doc.text(line,margin,y);y+=5.5}
+  if(y>ph-50){doc.addPage();y=margin}y+=8;
+  doc.line(margin,y+15,margin+70,y+15);doc.line(pw-margin-70,y+15,pw-margin,y+15);
+  doc.setFontSize(9);doc.text(contractData.freelancerName,margin,y+20);doc.text(contractData.clientName,pw-margin-70,y+20);
+  doc.text('Freelancer',margin,y+25);doc.text('Client',pw-margin-70,y+25);y+=35;
+  if(logoPosition==='footer')addLogo(y,'footer');
+  doc.save(`contract-${contractData.clientName.replace(/\s+/g,'-').toLowerCase()}.pdf`);
+  showToast('PDF downloaded.');
+}
+
+// ── Email ──
+function openEmailModal(){if(!generatedContract){showToast('Generate a contract first..');return}document.getElementById('modalEmail').value=contractData.clientEmail||'';document.getElementById('modalSender').value=contractData.freelancerName||'';document.getElementById('emailModal').classList.add('open')}
+function closeEmailModal(){document.getElementById('emailModal').classList.remove('open')}
+function sendEmail(){
+  const email=document.getElementById('modalEmail').value.trim();
+  if(!email){showToast('Enter the client email.');return}
+  const msg=document.getElementById('modalMessage').value.trim();
+  const subject=encodeURIComponent(`Service Agreement — ${contractData.serviceType||'Freelance Project'}`);
+  const body=encodeURIComponent((msg?msg+'\n\n---\n\n':'')+`SERVICE AGREEMENT\n${contractData.freelancerName} & ${contractData.clientName}\n\n`+generatedContract);
+  window.open(`mailto:${email}?subject=${subject}&body=${body}`);closeEmailModal();showToast('Email client opened.');
+}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+document.getElementById('emailModal').addEventListener('click',function(e){if(e.target===this)closeEmailModal()});
+</script>
+</body>
+</html>
